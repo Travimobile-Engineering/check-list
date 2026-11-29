@@ -20,7 +20,7 @@
   .overall { flex: 1 1 220px; min-width: 180px; }
   .overall .bar { height: 12px; }
   .counts { font-size: 13px; color: #000; white-space: nowrap; font-weight: 500; }
-  .controls { display: flex; gap: 6px; flex-wrap: wrap; }
+  .controls { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
   .controls button { font: inherit; font-size: 13px; font-weight: 600; padding: 5px 10px; border: 2px solid #000; background: #fff; color: #000; border-radius: 4px; cursor: pointer; }
   .controls button.on { background: #000; color: #fff; }
   .grid { display: flex; gap: 12px; align-items: flex-start; }
@@ -52,8 +52,8 @@
     <button data-f="all" class="on">All</button>
     <button data-f="0">Not started</button>
     <button data-f="1">In progress</button>
-    <button data-f="2">Finished</button>
     <button data-f="3">Review</button>
+    <button data-f="2">Finished</button>
   </div>
 </header>
 <div class="grid" id="grid"></div>
@@ -74,7 +74,8 @@ const DATA = [
   ["Final Checks & Reviews", ["Review simulations with management","Review presentations with mgt & delegate responsibilities","Review manuals with mgt","Check & review ECCRS data preview & accuracy","Test email delivery & SMS","Training team final selection"]]
 ];
 const KEY = "ntem-launch-tracker-v2";
-const LABELS = ["Not started","In progress","Finished","Review"];
+const LABELS = ["Not started","In progress","Finished","Review"]; // index = stored value; don't reorder
+const ORDER = [0, 1, 3, 2]; // display order: Not started, In progress, Review, Finished
 let state = {};
 try {
   const cur = localStorage.getItem(KEY);
@@ -101,7 +102,7 @@ DATA.forEach(([title, tasks], si) => {
     const id = si + "-" + ti;
     const row = document.createElement("div");
     row.className = "row"; row.dataset.id = id;
-    const opts = LABELS.map((l, v) => `<option value="${v}">${l}</option>`).join("");
+    const opts = ORDER.map(v => `<option value="${v}">${LABELS[v]}</option>`).join("");
     row.innerHTML = `<label for="t${id}">${t}</label><select id="t${id}">${opts}</select>`;
     const sel = row.querySelector("select");
     sel.value = state[id] || 0;
