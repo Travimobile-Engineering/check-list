@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NTEM Tech Check-List</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 12px; font: 14px/1.4 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; color: #000; background: #fff; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-bottom: 12px; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand img { height: 40px; width: auto; display: block; }
+  h1 { font-size: 18px; margin: 0; color: #000; }
+  .bar { height: 8px; background: #d0d0d0; border-radius: 4px; overflow: hidden; }
+  .bar > i { display: block; height: 100%; background: #15803d; width: 0; }
+  .overall { flex: 1 1 220px; min-width: 180px; }
+  .overall .bar { height: 12px; }
+  .counts { font-size: 13px; color: #000; white-space: nowrap; font-weight: 500; }
+  .controls { display: flex; gap: 6px; flex-wrap: wrap; }
+  .controls button { font: inherit; font-size: 13px; font-weight: 600; padding: 5px 10px; border: 2px solid #000; background: #fff; color: #000; border-radius: 4px; cursor: pointer; }
+  .controls button.on { background: #000; color: #fff; }
+  .grid { display: flex; gap: 12px; align-items: flex-start; }
+  .col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+  section { background: #fff; border: 2px solid #000; border-radius: 6px; padding: 8px 10px; }
+  section h2 { font-size: 15px; margin: 0 0 4px; display: flex; justify-content: space-between; gap: 8px; color: #000; }
+  section h2 span { font-weight: 700; color: #000; font-size: 13px; white-space: nowrap; }
+  section .bar { margin-bottom: 6px; height: 6px; }
+  .row { display: flex; align-items: center; gap: 8px; padding: 4px 0; border-top: 1px solid #ccc; }
+  .row label { flex: 1; color: #000; font-weight: 500; }
+  select { font: inherit; font-size: 13px; font-weight: 700; padding: 4px 6px; border-radius: 4px; border: 2px solid #000; width: 120px; flex: none; cursor: pointer; }
+  select.s0 { background: #e5e7eb; color: #000; }
+  select.s1 { background: #f59e0b; color: #000; border-color: #b45309; }
+  select.s2 { background: #15803d; color: #fff; border-color: #14532d; }
+  option { background: #fff; color: #000; font-weight: 600; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <img src="assets/ntem-logo.png" alt="NTEM">
+    <h1>Technical Check-List</h1>
+  </div>
+  <div class="overall"><div class="bar"><i id="ob"></i></div></div>
+  <div class="counts" id="counts"></div>
+  <div class="controls">
+    <button data-f="all" class="on">All</button>
+    <button data-f="0">Not started</button>
+    <button data-f="1">In progress</button>
+    <button data-f="2">Finished</button>
+  </div>
+</header>
+<div class="grid" id="grid"></div>
+<script>
+const DATA = [
+  ["e-Manifest Checker App", ["Reset sign-in keys","Update Design","Frontend integration","Backend API Update","Prepare & upload a new release","Update store listings","Clear policy flag issue","Make app visible for download"]],
+  ["Super Admin Executive Dashboard", ["Correct designs","Update UI accordingly","Backend corrections","Promote staging to production","Test end-to-end","Fix bugs if found"]],
+  ["Super Vendor Dashboard", ["Correct & conclude on designs","Build UI & integrate APIs","Deploy to staging","Promote to production","Test Super Vendor end-to-end","Fix bugs if any"]],
+  ["Transit Manifest (ERP)", ["Fix bugs on the sheet","Correct display (disturbed)","Test end-to-end"]],
+  ["Agent Booking", ["Fix known bugs","Test end-to-end with creating trips & wallet funding","Fix bugs if any"]],
+  ["Training Materials & Docs", ["Architecture/overview simulation","General overview presentation","Legal & regulatory guide","Booking system manual (Passenger, Agent, Driver)","Hotel (Onboarding/Check-in)","Manifest Checker","ECCRS","Deployment & adoption plan","DBOs cost schedule/master plan","Hands-on apps guide/reviews"]],
+  ["Setup & Checks", ["Control center setup","Support & monitoring setup","Training team setup & strategy","Media team & tech synergy"]],
+  ["Command Console", ["Close out/design handoff","API confirmation if built","Build UI & complete integration","Test end-to-end","Deploy to staging & promote to prod","Fix bugs if any"]],
+  ["ECCRS", ["General review & issues identification","Fix known issues","Test end-to-end","Review to ensure all data reports in place"]],
+  ["System Data Feed & Demonstration", ["Creating trips & scheduling","Test transport booking flow","Fix any issue if found","Onboard hotels, set up & do check-ins & outs","Test console delegation & assignment","Test e-Manifest Checker manifest check","Test ECCRS data preview"]],
+  ["Training Test & Demonstrations", ["Architecture/overview simulation","All presentations","All manuals","Manual showing on devices","DBOs trainings"]],
+  ["System Infrastructure Test", ["Deploy to staging: Passenger","Deploy to staging: Agent","Deploy to staging: Driver/Transit","Deploy to staging: Onboarding (Hotel)","Deploy to staging: Check-in (Hotel)","Deploy to staging: ECCRS","Deploy to staging: Super Admin/Vendor","Deploy to staging: Console","Infrastructure architecture (diagram)","General checks & confirmation"]],
+  ["Final Checks & Reviews", ["Review simulations with management","Review presentations with mgt & delegate responsibilities","Review manuals with mgt","Check & review ECCRS data preview & accuracy","Test email delivery & SMS","Training team final selection"]]
+];
+const KEY = "ntem-launch-tracker-v2";
+const LABELS = ["Not started","In progress","Finished"];
+let state = {};
+try {
+  const cur = localStorage.getItem(KEY);
+  if (cur) state = JSON.parse(cur) || {};
+  else {
+    const old = JSON.parse(localStorage.getItem("ntem-launch-tracker-v1") || "{}");
+    const map = {0:0, 1:4, 2:5, 3:6, 4:7, 5:1, 6:2, 7:3};
+    for (const k in old) {
+      const [si, ti] = k.split("-").map(Number);
+      state[si === 0 ? "0-" + map[ti] : k] = old[k];
+    }
+    localStorage.setItem(KEY, JSON.stringify(state));
+  }
+} catch (e) {}
+let filter = "all";
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+const grid = document.getElementById("grid");
+const sections = [];
+DATA.forEach(([title, tasks], si) => {
+  const sec = document.createElement("section");
+  sec.innerHTML = `<h2>${si + 1}. ${title}<span></span></h2><div class="bar"><i></i></div>`;
+  tasks.forEach((t, ti) => {
+    const id = si + "-" + ti;
+    const row = document.createElement("div");
+    row.className = "row"; row.dataset.id = id;
+    const opts = LABELS.map((l, v) => `<option value="${v}">${l}</option>`).join("");
+    row.innerHTML = `<label for="t${id}">${t}</label><select id="t${id}">${opts}</select>`;
+    const sel = row.querySelector("select");
+    sel.value = state[id] || 0;
+    sel.addEventListener("change", () => { state[id] = +sel.value; if (!state[id]) delete state[id]; save(); render(); });
+    sec.appendChild(row);
+  });
+  sections.push(sec);
+});
+
+let ncols = 0;
+function layout() {
+  const w = window.innerWidth;
+  const n = w < 700 ? 1 : w < 1050 ? 2 : 3;
+  if (n === ncols) return;
+  ncols = n;
+  grid.innerHTML = "";
+  const cols = Array.from({length: n}, () => { const d = document.createElement("div"); d.className = "col"; grid.appendChild(d); return d; });
+  sections.forEach((sec, i) => cols[i % n].appendChild(sec));
+}
+layout();
+window.addEventListener("resize", layout);
+
+function render() {
+  let total = 0, c = [0, 0, 0];
+  sections.forEach(sec => {
+    let n = 0, done = 0, visible = 0;
+    sec.querySelectorAll(".row").forEach(row => {
+      const v = state[row.dataset.id] || 0;
+      const sel = row.querySelector("select");
+      sel.value = v; sel.className = "s" + v;
+      const show = filter === "all" || +filter === v;
+      row.classList.toggle("hidden", !show);
+      if (show) visible++;
+      n++; c[v]++; if (v === 2) done++;
+    });
+    total += n;
+    sec.querySelector("h2 span").textContent = `${done}/${n}`;
+    sec.querySelector(".bar i").style.width = (done / n * 100) + "%";
+    sec.classList.toggle("hidden", visible === 0);
+  });
+  document.getElementById("ob").style.width = (c[2] / total * 100) + "%";
+  document.getElementById("counts").innerHTML =
+    `<b>${Math.round(c[2] / total * 100)}%</b> done · ${c[2]} finished · ${c[1]} in progress · ${c[0]} not started`;
+}
+
+document.querySelectorAll("[data-f]").forEach(b => b.addEventListener("click", () => {
+  filter = b.dataset.f;
+  document.querySelectorAll("[data-f]").forEach(x => x.classList.toggle("on", x === b));
+  render();
+}));
+render();
+</script>
+</body>
+</html>
