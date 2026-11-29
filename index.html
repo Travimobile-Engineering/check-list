@@ -8,60 +8,140 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <style>
-  :root { color-scheme: light; }
+  :root {
+    color-scheme: light;
+    --bg: #f4f6f5; --card: #fff; --line: #e3e8e5; --line-soft: #eef1ef;
+    --text: #15211b; --muted: #5a6a62; --brand: #15803d; --brand-ink: #0f5f2d;
+    /* status tints: s0 not started, s1 in progress, s3 review, s2 finished */
+    --s0-bg: #f1f3f4; --s0-fg: #4b5563; --s0-bd: #d7dbe0; --s0-dot: #9ca3af;
+    --s1-bg: #fff4d6; --s1-fg: #8a4b06; --s1-bd: #f2cd73; --s1-dot: #f59e0b;
+    --s3-bg: #e4edff; --s3-fg: #1d3fa8; --s3-bd: #aac4fa; --s3-dot: #2563eb;
+    --s2-bg: #ddf5e6; --s2-fg: #146534; --s2-bd: #90d8ab; --s2-dot: #16a34a;
+    --radius: 10px;
+    --shadow: 0 1px 2px rgba(16, 24, 20, .05), 0 1px 3px rgba(16, 24, 20, .04);
+    /* type scale (5% smaller than the original 14/18/15/13px) */
+    --fs-base: 13.3px; --fs-sm: 12.35px; --fs-xs: 11.4px; --fs-h1: 17.1px; --fs-h2: 14.25px; --fs-pct: 20.9px;
+  }
   * { box-sizing: border-box; }
-  body { margin: 0; padding: 12px; font: 14px/1.4 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; color: #000; background: #fff; }
-  header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-bottom: 12px; }
-  .brand { display: flex; align-items: center; gap: 10px; }
-  .brand img { height: 40px; width: auto; display: block; }
-  h1 { font-size: 18px; margin: 0; color: #000; }
-  .bar { height: 8px; background: #d0d0d0; border-radius: 4px; overflow: hidden; }
-  .bar > i { display: block; height: 100%; background: #15803d; width: 0; }
-  .overall { flex: 1 1 220px; min-width: 180px; }
-  .overall .bar { height: 12px; }
-  .counts { font-size: 13px; color: #000; white-space: nowrap; font-weight: 500; }
-  .controls { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
-  .controls button { font: inherit; font-size: 13px; font-weight: 600; padding: 5px 10px; border: 2px solid #000; background: #fff; color: #000; border-radius: 4px; cursor: pointer; }
-  .controls button.on { background: #000; color: #fff; }
-  .auth { display: flex; align-items: center; gap: 8px; font-size: 13px; }
-  .auth #who { color: #333; }
-  .auth button { font: inherit; font-weight: 600; padding: 5px 10px; border: 2px solid #15803d; background: #fff; color: #15803d; border-radius: 4px; cursor: pointer; }
-  select:disabled { cursor: not-allowed; opacity: .85; }
-  .grid { display: flex; gap: 12px; align-items: flex-start; }
-  .col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
-  section { background: #fff; border: 2px solid #000; border-radius: 6px; padding: 8px 10px; }
-  section h2 { font-size: 15px; margin: 0 0 4px; display: flex; justify-content: space-between; gap: 8px; color: #000; }
-  section h2 span { font-weight: 700; color: #000; font-size: 13px; white-space: nowrap; }
-  section .bar { margin-bottom: 6px; height: 6px; }
-  .row { display: flex; align-items: center; gap: 8px; padding: 4px 0; border-top: 1px solid #ccc; }
-  .row label { flex: 1; color: #000; font-weight: 500; }
-  select { font: inherit; font-size: 13px; font-weight: 700; padding: 4px 6px; border-radius: 4px; border: 2px solid #000; width: 120px; flex: none; cursor: pointer; }
-  select.s0 { background: #e5e7eb; color: #000; }
-  select.s1 { background: #f59e0b; color: #000; border-color: #b45309; }
-  select.s2 { background: #15803d; color: #fff; border-color: #14532d; }
-  select.s3 { background: #2563eb; color: #fff; border-color: #1e3a8a; }
-  option { background: #fff; color: #000; font-weight: 600; }
+  body { margin: 0; font: var(--fs-base)/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--text); background: var(--bg); -webkit-font-smoothing: antialiased; }
+  button { font: inherit; }
+  :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+  /* Header */
+  .topbar { position: sticky; top: 0; z-index: 10; background: rgba(255, 255, 255, .94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  .topbar-inner { max-width: 1440px; margin: 0 auto; padding: 10px 16px 12px; display: flex; flex-direction: column; gap: 10px; }
+  .brand-row { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .brand img { height: 34px; width: auto; display: block; }
+  .brand .divider { width: 1px; height: 22px; background: var(--line); }
+  h1 { font-size: var(--fs-h1); font-weight: 650; letter-spacing: -.01em; margin: 0; white-space: nowrap; }
+  .auth { display: flex; align-items: center; gap: 10px; font-size: var(--fs-sm); min-width: 0; }
+  .who { color: var(--muted); display: inline-flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .who::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--s0-dot); }
+  .who.signed::before { background: var(--s2-dot); }
+  .btn { flex: none; font-size: var(--fs-sm); font-weight: 600; border-radius: 8px; padding: 6px 12px; cursor: pointer; border: 1px solid var(--brand); background: var(--brand); color: #fff; transition: background .15s; }
+  .btn:hover { background: var(--brand-ink); }
+  .btn.ghost { background: #fff; color: var(--text); border-color: var(--line); }
+  .btn.ghost:hover { background: #f5f7f6; }
+
+  .toolbar { display: flex; align-items: center; gap: 10px 24px; flex-wrap: wrap; }
+  .progress { flex: 1 1 300px; display: flex; align-items: center; gap: 12px; min-width: 220px; }
+  .pct { font-size: var(--fs-pct); font-weight: 700; color: var(--brand-ink); font-variant-numeric: tabular-nums; min-width: 3.4ch; letter-spacing: -.02em; }
+  .progress .meta { flex: 1; display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  .sub { color: var(--muted); font-size: var(--fs-sm); }
+  .bar { height: 6px; background: #e5ebe7; border-radius: 999px; overflow: hidden; }
+  .bar > i { display: block; height: 100%; width: 0; background: var(--brand); border-radius: inherit; transition: width .4s ease; }
+
+  .filters { display: flex; flex-wrap: wrap; gap: 2px; padding: 3px; background: #edf1ef; border-radius: 9px; margin-left: auto; }
+  .filters button { font-size: var(--fs-sm); font-weight: 600; color: var(--muted); background: transparent; border: 0; border-radius: 7px; padding: 5px 10px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; transition: background .15s, color .15s; }
+  .filters button:hover { color: var(--text); }
+  .filters button.on { background: #fff; color: var(--text); box-shadow: var(--shadow); }
+  .filters .dot { width: 7px; height: 7px; border-radius: 50%; }
+  .filters .n { font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .filters .n:empty { display: none; }
+
+  /* Cards */
+  main { max-width: 1440px; margin: 0 auto; padding: 16px; }
+  .grid { display: flex; gap: 14px; align-items: flex-start; }
+  .col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; transition: border-color .2s; }
+  section.complete { border-color: var(--s2-bd); }
+  .card-head { padding: 12px 14px 11px; }
+  .card-title { display: flex; align-items: flex-start; gap: 10px; }
+  .num { flex: none; width: 22px; height: 22px; border-radius: 6px; background: #edf1ef; color: var(--muted); font-size: var(--fs-xs); font-weight: 700; display: grid; place-items: center; transition: background .2s, color .2s; }
+  section.complete .num { background: var(--s2-dot); color: #fff; }
+  h2 { flex: 1; min-width: 0; font-size: var(--fs-h2); font-weight: 650; line-height: 1.35; margin: 1px 0 0; }
+  .tally { flex: none; font-size: var(--fs-sm); font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; padding-top: 2px; }
+  section.complete .tally { color: var(--s2-fg); }
+  .card-head .bar { height: 4px; margin-top: 10px; }
+  .rows { border-top: 1px solid var(--line-soft); }
+  .row { display: flex; align-items: center; gap: 12px; padding: 7px 14px; border-top: 1px solid var(--line-soft); transition: background .12s; }
+  .row:first-child { border-top: 0; }
+  .row:hover { background: #fafbfa; }
+  .row label { flex: 1; min-width: 0; }
+
+  /* Status pill (native select for accessibility, styled as a pill) */
+  select { appearance: none; -webkit-appearance: none; flex: none; width: 116px; font: inherit; font-size: var(--fs-sm); font-weight: 600; padding: 4px 26px 4px 11px; border: 1px solid; border-radius: 999px; cursor: pointer; background: no-repeat right 9px center / 10px auto url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2364706a' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); transition: filter .12s; }
+  select:hover:not(:disabled) { filter: brightness(.96); }
+  select:disabled { cursor: default; background-image: none; padding-right: 11px; opacity: 1; }
+  select.s0 { background-color: var(--s0-bg); color: var(--s0-fg); border-color: var(--s0-bd); }
+  select.s1 { background-color: var(--s1-bg); color: var(--s1-fg); border-color: var(--s1-bd); }
+  select.s3 { background-color: var(--s3-bg); color: var(--s3-fg); border-color: var(--s3-bd); }
+  select.s2 { background-color: var(--s2-bg); color: var(--s2-fg); border-color: var(--s2-bd); }
+  option { background: #fff; color: var(--text); font-weight: 500; }
+
+  .empty { text-align: center; color: var(--muted); padding: 56px 16px; }
+  .toast { position: fixed; left: 50%; bottom: 20px; z-index: 20; max-width: calc(100% - 32px); transform: translate(-50%, 12px); opacity: 0; pointer-events: none; background: var(--text); color: #fff; font-size: var(--fs-sm); padding: 9px 14px; border-radius: 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, .18); transition: opacity .2s, transform .2s; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .toast.error { background: #b42318; }
   .hidden { display: none !important; }
+
+  @media (max-width: 640px) {
+    .brand img { height: 28px; }
+    .brand .divider { display: none; }
+    .filters { margin-left: 0; width: 100%; }
+    .filters button { flex: 1 1 auto; justify-content: center; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
 <body>
-<header>
-  <div class="brand">
-    <img src="assets/ntem-logo.png" alt="NTEM">
-    <h1>Technical Check-List</h1>
-  </div>
-  <div class="overall"><div class="bar"><i id="ob"></i></div></div>
-  <div class="counts" id="counts">Loading…</div>
-  <div class="auth"><span id="who"></span><button id="authBtn">Sign in to edit</button></div>
-  <div class="controls">
-    <button data-f="all" class="on">All</button>
-    <button data-f="0">Not started</button>
-    <button data-f="1">In progress</button>
-    <button data-f="3">Review</button>
-    <button data-f="2">Finished</button>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand-row">
+      <div class="brand">
+        <img src="assets/ntem-logo.png" alt="NTEM">
+        <span class="divider"></span>
+        <h1>Technical Check-List</h1>
+      </div>
+      <div class="auth">
+        <span class="who" id="who">View only</span>
+        <button id="authBtn" class="btn">Sign in to edit</button>
+      </div>
+    </div>
+    <div class="toolbar">
+      <div class="progress">
+        <div class="pct" id="pct">–</div>
+        <div class="meta">
+          <div class="bar"><i id="ob"></i></div>
+          <div class="sub" id="counts">Loading…</div>
+        </div>
+      </div>
+      <div class="filters" role="group" aria-label="Filter by status">
+        <button data-f="all" class="on" aria-pressed="true">All <span class="n" data-c="all"></span></button>
+        <button data-f="0" aria-pressed="false"><span class="dot" style="background: var(--s0-dot)"></span>Not started <span class="n" data-c="0"></span></button>
+        <button data-f="1" aria-pressed="false"><span class="dot" style="background: var(--s1-dot)"></span>In progress <span class="n" data-c="1"></span></button>
+        <button data-f="3" aria-pressed="false"><span class="dot" style="background: var(--s3-dot)"></span>Review <span class="n" data-c="3"></span></button>
+        <button data-f="2" aria-pressed="false"><span class="dot" style="background: var(--s2-dot)"></span>Finished <span class="n" data-c="2"></span></button>
+      </div>
+    </div>
   </div>
 </header>
-<div class="grid" id="grid"></div>
+<main>
+  <div class="grid" id="grid"></div>
+  <p class="empty hidden" id="empty">No tasks with this status.</p>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
 import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
@@ -107,7 +187,8 @@ const grid = document.getElementById("grid");
 const sections = [];
 DATA.forEach(([title, tasks], si) => {
   const sec = document.createElement("section");
-  sec.innerHTML = `<h2>${si + 1}. ${title}<span></span></h2><div class="bar"><i></i></div>`;
+  sec.innerHTML = `<div class="card-head"><div class="card-title"><span class="num">${si + 1}</span><h2>${title}</h2><span class="tally"></span></div><div class="bar"><i></i></div></div><div class="rows"></div>`;
+  const rows = sec.querySelector(".rows");
   tasks.forEach((t, ti) => {
     const id = si + "-" + ti;
     const row = document.createElement("div");
@@ -120,9 +201,10 @@ DATA.forEach(([title, tasks], si) => {
       try {
         // Firestore applies the write locally at once, and rolls it back if the server rejects it.
         await setDoc(doc(db, "tasks", id), { status: +sel.value, updatedBy: user.email, updatedAt: serverTimestamp() });
-      } catch (e) { alert("Couldn't save this change: " + e.message); }
+        toast(`Saved · ${t} → ${LABELS[+sel.value]}`);
+      } catch (e) { toast("Couldn't save this change: " + e.message, true); }
     });
-    sec.appendChild(row);
+    rows.appendChild(row);
   });
   sections.push(sec);
 });
@@ -140,8 +222,18 @@ function layout() {
 layout();
 window.addEventListener("resize", layout);
 
+let toastTimer;
+function toast(msg, isError = false) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.toggle("error", isError);
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), isError ? 6000 : 2200);
+}
+
 function render() {
-  let total = 0, c = [0, 0, 0, 0];
+  let total = 0, c = [0, 0, 0, 0], anyVisible = false;
   sections.forEach(sec => {
     let n = 0, done = 0, visible = 0;
     sec.querySelectorAll(".row").forEach(row => {
@@ -159,14 +251,20 @@ function render() {
       n++; c[v]++; if (v === 2) done++;
     });
     total += n;
-    sec.querySelector("h2 span").textContent = `${done}/${n}`;
+    sec.querySelector(".tally").textContent = `${done}/${n}`;
     sec.querySelector(".bar i").style.width = (done / n * 100) + "%";
+    sec.classList.toggle("complete", done === n);
+    sec.querySelector(".num").textContent = done === n ? "✓" : sections.indexOf(sec) + 1;
     sec.classList.toggle("hidden", visible === 0);
+    if (visible) anyVisible = true;
   });
+  document.getElementById("empty").classList.toggle("hidden", anyVisible);
   document.getElementById("ob").style.width = (c[2] / total * 100) + "%";
-  document.getElementById("counts").innerHTML = loaded
-    ? `<b>${Math.round(c[2] / total * 100)}%</b> done · ${c[2]} finished · ${c[3]} in review · ${c[1]} in progress · ${c[0]} not started`
-    : "Loading…";
+  document.getElementById("pct").textContent = loaded ? Math.round(c[2] / total * 100) + "%" : "–";
+  document.getElementById("counts").textContent = loaded ? `${c[2]} of ${total} tasks finished` : "Loading…";
+  document.querySelectorAll("[data-c]").forEach(el => {
+    el.textContent = !loaded ? "" : el.dataset.c === "all" ? total : c[+el.dataset.c];
+  });
 }
 
 // ---- Shared data (Firestore) ----
@@ -193,7 +291,8 @@ async function maybeSeed() {
   if (!confirm(`The shared checklist is empty. Upload the ${ids.length} statuses saved in this browser?`)) return;
   const batch = writeBatch(db);
   ids.forEach(id => batch.set(doc(db, "tasks", id), { status: local[id], updatedBy: user.email, updatedAt: serverTimestamp() }));
-  try { await batch.commit(); } catch (e) { alert("Couldn't upload saved statuses: " + e.message); }
+  try { await batch.commit(); toast(`Uploaded ${ids.length} saved statuses`); }
+  catch (e) { toast("Couldn't upload saved statuses: " + e.message, true); }
 }
 
 // ---- Sign-in ----
@@ -206,24 +305,30 @@ authBtn.addEventListener("click", async () => {
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: "select_account" });
   try { await signInWithPopup(auth, provider); }
-  catch (e) { if (e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request") alert("Sign-in failed: " + e.message); }
+  catch (e) { if (e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request") toast("Sign-in failed: " + e.message, true); }
 });
 onAuthStateChanged(auth, async u => {
   if (u && !isTeam(u)) {
     await signOut(auth);
-    alert(`Please sign in with a Google account on ${TEAM_DOMAINS.map(d => "@" + d).join(" or ")} to make changes.`);
+    toast(`Please sign in with a Google account on ${TEAM_DOMAINS.map(d => "@" + d).join(" or ")} to make changes.`, true);
     return;
   }
   user = u;
   who.textContent = user ? user.email : "View only";
+  who.title = user ? `Signed in as ${user.email}` : "Sign in with a team Google account to change statuses";
+  who.classList.toggle("signed", !!user);
   authBtn.textContent = user ? "Sign out" : "Sign in to edit";
+  authBtn.classList.toggle("ghost", !!user);
   render();
   maybeSeed();
 });
 
 document.querySelectorAll("[data-f]").forEach(b => b.addEventListener("click", () => {
   filter = b.dataset.f;
-  document.querySelectorAll("[data-f]").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll("[data-f]").forEach(x => {
+    x.classList.toggle("on", x === b);
+    x.setAttribute("aria-pressed", x === b);
+  });
   render();
 }));
 render();
